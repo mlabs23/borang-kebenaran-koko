@@ -14,6 +14,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta
 h1,h2,h3{line-height:1.1;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{font-size:16px;width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);min-height:46px}
+input:not([type=date]):not([type=password]),textarea{text-transform:uppercase}input::placeholder,textarea::placeholder{text-transform:none}
 input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:1px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:700;cursor:pointer;text-decoration:none;color:var(--ink)}
 .btn.p{background:var(--band);border-color:var(--band);color:#fff}.btn.y{background:var(--sun);border-color:var(--sun);color:#1a1400}.btn:disabled{opacity:.5;cursor:default}
@@ -279,7 +280,7 @@ form.addEventListener('submit',e=>{
 
 const enc=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 const dec=s=>{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));return JSON.parse(new TextDecoder().decode(Uint8Array.from(b,c=>c.charCodeAt(0))))};
-const clean=o=>{if(!o||typeof o!=='object')return null;const r={};KEYS.forEach(k=>{if(o[k]!=null)r[k]=String(o[k]).slice(0,400)});return r.m_nama?r:null};
+const clean=o=>{if(!o||typeof o!=='object')return null;const r={};KEYS.forEach(k=>{if(o[k]!=null){const v=String(o[k]).slice(0,400);r[k]=k==='tetanus'||/^q\d+$/.test(k)?v:v.toUpperCase()}});return r.m_nama?r:null};
 
 const call=async body=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});const j=await r.json();if(!j.ok)throw new Error(j.error||'Ralat');return j};
 let busy=false;
@@ -372,19 +373,20 @@ const PCSS=`.pg{width:816px;min-height:1056px;padding:62px 78px 50px;font:14px/1
 .crest{display:block;margin:0 auto 10px;width:118px}.c{text-align:center}.b{font-weight:bold}
 .h1{font-size:23px;margin:8px 0 14px}.h2{font-size:16px}.h3{font-size:13px;margin-top:6px}.sm{font-size:12px}.i{font-style:italic}
 .row{display:flex;align-items:baseline;gap:6px;margin:2px 0}.row>t{white-space:nowrap}
-.f{border-bottom:1px solid #000;padding:0 6px;font-weight:bold;font-family:Arial,sans-serif;color:#0a237a;min-height:18px}.g{flex:1}.w2{min-width:150px}.w3{min-width:190px}
+.f{border-bottom:1px solid #000;padding:0 6px;font-weight:bold;text-transform:uppercase;font-family:Arial,sans-serif;color:#0a237a;min-height:18px}.g{flex:1}.w2{min-width:150px}.w3{min-width:190px}
 p{margin:14px 0;text-align:justify}
 .sig{display:flex;justify-content:space-between;gap:30px;margin-top:30px}.sig>div:first-child{width:300px}.ln{border-bottom:1px solid #000;height:22px;margin-bottom:4px}
 table.t{width:100%;border-collapse:collapse;margin-top:14px}table.t td{border:1px solid #000;padding:5px 6px;font-size:12px;vertical-align:top;height:28px}
-table.t td.l{width:150px}table.t td.v{font-weight:bold;color:#0a237a}
+table.t td.l{width:150px}table.t td.v{font-weight:bold;color:#0a237a;text-transform:uppercase;text-decoration:underline;text-underline-offset:2px}.u{font-weight:bold;text-decoration:underline;text-underline-offset:2px;text-transform:uppercase;color:#0a237a}.sk{font-weight:bold;text-decoration:underline;text-underline-offset:2px}
 .sec{font-weight:bold;font-size:15px;margin:14px 0 2px}
 table.h{width:100%;border-collapse:collapse;margin-top:4px}table.h td{border:1px solid #000;padding:4px 5px;font-size:12px}
 table.h td.x{width:30px;text-align:center;font-weight:bold;color:#0a237a;white-space:nowrap}
-.box{font-weight:bold;color:#0a237a}.det{border-bottom:1px solid #000;min-height:22px;color:#0a237a;font-weight:bold;padding:2px 4px}
+.box{font-weight:bold;color:#0a237a}.det{border-bottom:1px solid #000;min-height:22px;color:#0a237a;font-weight:bold;padding:2px 4px;text-transform:uppercase;text-decoration:underline;text-underline-offset:2px}
 .sig2{display:flex;justify-content:space-between;gap:30px;margin-top:22px;font-size:14px}.sig2>div{width:48%}`;
 
 function pages(r,a){
- const f=(v,c='')=>`<span class="f ${c}">${esc(v)||'&nbsp;'}</span>`;
+ const f=(v,c='')=>`<span class="f ${c}">${esc(v)?`<u>${esc(v)}</u>`:'&nbsp;'}</span>`;
+ const U=x=>esc(x)?`<span class="u">${esc(x)}</span>`:'';
  const tk=v=>v==='Ya'?'/':v==='Tidak'?'X':'&nbsp;';
  const crest=`<img class="crest" src="${CREST}" alt="">`;
  const B=`<div class="pg"><div class="lamp">Lampiran B</div>${crest}
@@ -392,14 +394,14 @@ function pages(r,a){
 <div class="row"><t>Saya (nama ibu/bapa/penjaga)</t>${f(r.p_nama,'g')}</div>
 <div class="row"><t>kepada (nama anak)</t>${f(r.m_nama,'g')}</div>
 <div class="row"><t>No. Kad Pengenalan/Surat Beranak</t>${f(r.m_kp,'w3')}<t>dari sekolah</t></div>
-<div class="row"><t>SK KOMPLEKS SULTAN ABU BAKAR, PPD</t>${f(a.a_ppd,'w2')}<t>untuk menyertai</t></div>
+<div class="row"><t><span class="sk">SK KOMPLEKS SULTAN ABU BAKAR</span>, PPD</t>${f(a.a_ppd,'w2')}<t>untuk menyertai</t></div>
 <div class="row"><t>aktiviti</t>${f(a.a_nama,'g')}<t>.</t></div>
 <p>Saya faham bahawa segala langkah keselamatan telah dan akan diambil oleh pihak penganjur. Walaupun demikian, saya mengaku bahawa anak saya perlu mematuhi peraturan-peraturan dan arahan sepanjang program dijalankan.</p>
 <p>Saya juga dengan ini memberi kebenaran kepada pihak penganjur untuk merakam imej dan/atau suara dan menggunakan karya seni dan/atau karya bertulis anak/jagaan saya, pada rakaman video, pada filem, pada gambar, dalam media digital dan dalam apa jua bentuk medium elektronik atau cetak dan untuk mengedit atau merekod mengikut budi bicara mereka.</p>
 <div class="row"><t>Nombor telefon saya untuk dihubungi ialah (HP):</t>${f(r.p_hp,'g')}<t>(R):</t>${f(r.p_r,'g')}</div>
 <div class="row"><t>(P):</t>${f(r.p_p,'w2')}</div>
 <p>Sekian, terima kasih.</p><p style="margin-top:26px">Yang benar,</p>
-<div class="sig"><div><div class="ln"></div>(Nama: ${esc(r.p_nama)})<br>(No. KP: ${esc(r.p_kp)})</div><div>Tarikh : <span class="f w2" style="display:inline-block">&nbsp;</span></div></div>
+<div class="sig"><div><div class="ln"></div>(Nama: ${U(r.p_nama)})<br>(No. KP: ${U(r.p_kp)})</div><div>Tarikh : <span class="f w2" style="display:inline-block">&nbsp;</span></div></div>
 <p style="margin-top:22px">Pengesahan Pengetua/Guru Besar</p>
 <div class="sig" style="margin-top:14px"><div><div class="ln"></div>(Nama: )<br>No. KP:<br>Cop Jawatan:</div><div>Tarikh : <span class="f w2" style="display:inline-block">&nbsp;</span><br><br><br>Cop Sekolah :</div></div>
 <p class="i" style="margin-top:28px">(Satu (1) salinan dihantar kepada penganjur)</p></div>`;
@@ -425,7 +427,7 @@ function pages(r,a){
 <table class="h">${hr.join('')}</table>
 <div class="sec" style="font-size:13px">SILA BERIKAN MAKLUMAT TERPERINCI JIKA MASALAH KESIHATAN DI ATAS BERKAITAN DENGAN ANDA.</div>
 <div class="det">${esc(r.butiran)||'&nbsp;'}</div>
-<div class="sig2"><div>Tanda Tangan Peserta &amp; Nama:<div class="ln" style="margin-top:34px"></div>( ${esc(r.m_nama)} )<br>Tarikh:</div><div>Disahkan oleh Pengetua / Guru Besar;<div class="ln" style="margin-top:34px"></div>( <span style="display:inline-block;width:230px"></span> )<br>Tarikh:</div></div>
+<div class="sig2"><div>Tanda Tangan Peserta &amp; Nama:<div class="ln" style="margin-top:34px"></div>( ${U(r.m_nama)} )<br>Tarikh:</div><div>Disahkan oleh Pengetua / Guru Besar;<div class="ln" style="margin-top:34px"></div>( <span style="display:inline-block;width:230px"></span> )<br>Tarikh:</div></div>
 </div>`;
  return B+D;
 }
