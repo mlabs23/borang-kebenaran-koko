@@ -413,7 +413,7 @@ function pages(r,a){
 <p>Sekian, terima kasih.</p><p style="margin-top:26px">Yang benar,</p>
 <div class="sig"><div><div class="ln"></div>(Nama: ${Bd(r.p_nama)})<br>(No. KP: ${Bd(r.p_kp)})</div><div>Tarikh : <span class="f w2" style="display:inline-block">&nbsp;</span></div></div>
 <p style="margin-top:22px">Pengesahan Pengetua/Guru Besar</p>
-<div class="sig" style="margin-top:14px"><div><div class="ln"></div>(Nama: ${U(a.g_nama)})<br>No. KP: ${U(a.g_kp)}<br>Cop Jawatan:</div><div>Tarikh : <span class="f w2" style="display:inline-block">&nbsp;</span><br><br><br>Cop Sekolah :</div></div>
+<div class="sig" style="margin-top:14px"><div><div class="ln"></div>(Nama: ${Bd(a.g_nama)})<br>No. KP: ${Bd(a.g_kp)}<br>Cop Jawatan:</div><div>Tarikh : <span class="f w2" style="display:inline-block">&nbsp;</span><br><br><br>Cop Sekolah :</div></div>
 <p class="i" style="margin-top:28px">(Satu (1) salinan dihantar kepada penganjur)</p></div>`;
  const v=x=>`<td class="v"`+(x[1]?` colspan="${x[1]}"`:'')+`>${esc(x[0])}</td>`;
  const hr=[];for(let i=0;i<10;i+=2)hr.push(`<tr><td class="x">[ ${tk(r[Q[i][0]])} ]</td><td>${QD[i]}</td><td class="x">[ ${tk(r[Q[i+1][0]])} ]</td><td>${QD[i+1]}</td></tr>`);
@@ -437,7 +437,7 @@ function pages(r,a){
 <table class="h">${hr.join('')}</table>
 <div class="sec" style="font-size:13px">SILA BERIKAN MAKLUMAT TERPERINCI JIKA MASALAH KESIHATAN DI ATAS BERKAITAN DENGAN ANDA.</div>
 <div class="det">${esc(r.butiran)||'&nbsp;'}</div>
-<div class="sig2"><div>Tanda Tangan Peserta &amp; Nama:<div class="ln" style="margin-top:34px"></div>( ${U(r.m_nama)} )<br>Tarikh:</div><div>Disahkan oleh Pengetua / Guru Besar;<div class="ln" style="margin-top:34px"></div>( ${a.g_nama?U(a.g_nama):'<span style="display:inline-block;width:230px"></span>'} )<br>Tarikh:</div></div>
+<div class="sig2"><div>Tanda Tangan Peserta &amp; Nama:<div class="ln" style="margin-top:34px"></div>( ${Bd(r.m_nama)} )<br>Tarikh:</div><div>Disahkan oleh Pengetua / Guru Besar;<div class="ln" style="margin-top:34px"></div>( ${a.g_nama?Bd(a.g_nama):'<span style="display:inline-block;width:230px"></span>'} )<br>Tarikh:</div></div>
 </div>`;
  return B+D;
 }
