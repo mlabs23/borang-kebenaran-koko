@@ -181,6 +181,13 @@ table.l input[type=checkbox]{width:22px;height:22px;min-height:0}
   </div>
 
   <div class="card">
+   <h2>Guru Besar</h2>
+   <p>Dicetak di bahagian pengesahan Lampiran B dan D. Disimpan secara automatik.</p>
+   <div class="grid" id="gB"></div>
+   <p class="note" id="bSt" role="status" style="margin:10px 0 0"></p>
+  </div>
+
+  <div class="card">
    <h2>Sambung ke senarai</h2>
    <p>Masukkan PIN guru (sama seperti dalam Apps Script). PIN diingat pada peranti ini sahaja.</p>
    <div class="bar" style="margin-top:0"><input id="pin" type="password" placeholder="PIN guru" autocomplete="current-password" style="max-width:220px"><button class="btn p" id="loadB" type="button">Muat senarai</button><span class="note" id="impM" role="status"></span></div>
@@ -308,7 +315,9 @@ show(0);
 /* ---------- Ruang guru ---------- */
 const A=[['a_nama','Nama aktiviti','text','cth: Kejohanan Drone Soccer Peringkat Negeri'],['a_tempat','Tempat aktiviti','text',''],['a_peringkat','Peringkat aktiviti','text','Sekolah / Daerah / Negeri / Kebangsaan / Antarabangsa'],['a_mula','Tarikh mula','date',''],['a_akhir','Tarikh akhir','date',''],['a_ppd','PPD','text','cth: Johor Bahru']];
 $('#gA').innerHTML=A.map(f=>`<label class="fld"><span>${f[1]}</span><input id="${f[0]}" type="${f[2]}" placeholder="${f[3]}" autocomplete="off"></label>`).join('');
-const act=()=>Object.fromEntries(A.map(f=>[f[0],$('#'+f[0]).value.trim()]));
+const GB=[['g_nama','Nama Guru Besar / Pengetua','text','Nama penuh seperti dalam kad pengenalan'],['g_kp','No. KP / ID Guru Besar','text','cth: 700101-01-5678']];
+$('#gB').innerHTML=GB.map(f=>`<label class="fld"><span>${f[1]}</span><input id="${f[0]}" type="${f[2]}" placeholder="${f[3]}" autocomplete="off"></label>`).join('');
+const act=()=>Object.fromEntries([...A,...GB].map(f=>[f[0],$('#'+f[0]).value.trim()]));
 
 const AK='skksab-guru-aktiviti',TK='skksab-guru',PK='skksab-guru-pin';
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}};
@@ -403,7 +412,7 @@ function pages(r,a){
 <p>Sekian, terima kasih.</p><p style="margin-top:26px">Yang benar,</p>
 <div class="sig"><div><div class="ln"></div>(Nama: ${U(r.p_nama)})<br>(No. KP: ${U(r.p_kp)})</div><div>Tarikh : <span class="f w2" style="display:inline-block">&nbsp;</span></div></div>
 <p style="margin-top:22px">Pengesahan Pengetua/Guru Besar</p>
-<div class="sig" style="margin-top:14px"><div><div class="ln"></div>(Nama: )<br>No. KP:<br>Cop Jawatan:</div><div>Tarikh : <span class="f w2" style="display:inline-block">&nbsp;</span><br><br><br>Cop Sekolah :</div></div>
+<div class="sig" style="margin-top:14px"><div><div class="ln"></div>(Nama: ${U(a.g_nama)})<br>No. KP: ${U(a.g_kp)}<br>Cop Jawatan:</div><div>Tarikh : <span class="f w2" style="display:inline-block">&nbsp;</span><br><br><br>Cop Sekolah :</div></div>
 <p class="i" style="margin-top:28px">(Satu (1) salinan dihantar kepada penganjur)</p></div>`;
  const v=x=>`<td class="v"`+(x[1]?` colspan="${x[1]}"`:'')+`>${esc(x[0])}</td>`;
  const hr=[];for(let i=0;i<10;i+=2)hr.push(`<tr><td class="x">[ ${tk(r[Q[i][0]])} ]</td><td>${QD[i]}</td><td class="x">[ ${tk(r[Q[i+1][0]])} ]</td><td>${QD[i+1]}</td></tr>`);
@@ -427,7 +436,7 @@ function pages(r,a){
 <table class="h">${hr.join('')}</table>
 <div class="sec" style="font-size:13px">SILA BERIKAN MAKLUMAT TERPERINCI JIKA MASALAH KESIHATAN DI ATAS BERKAITAN DENGAN ANDA.</div>
 <div class="det">${esc(r.butiran)||'&nbsp;'}</div>
-<div class="sig2"><div>Tanda Tangan Peserta &amp; Nama:<div class="ln" style="margin-top:34px"></div>( ${U(r.m_nama)} )<br>Tarikh:</div><div>Disahkan oleh Pengetua / Guru Besar;<div class="ln" style="margin-top:34px"></div>( <span style="display:inline-block;width:230px"></span> )<br>Tarikh:</div></div>
+<div class="sig2"><div>Tanda Tangan Peserta &amp; Nama:<div class="ln" style="margin-top:34px"></div>( ${U(r.m_nama)} )<br>Tarikh:</div><div>Disahkan oleh Pengetua / Guru Besar;<div class="ln" style="margin-top:34px"></div>( ${a.g_nama?U(a.g_nama):'<span style="display:inline-block;width:230px"></span>'} )<br>Tarikh:</div></div>
 </div>`;
  return B+D;
 }
@@ -460,11 +469,12 @@ $('#csvB').addEventListener('click',()=>{
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
  save('Senarai murid kokurikulum.csv','﻿'+[cols.map(c=>q(c[1])).join(','),...recs.map(r=>cols.map(c=>q(r[c[0]])).join(','))].join('\r\n'),'text/csv');
 });
-{const a0=ld(AK,{});A.forEach(x=>{if(a0[x[0]]!=null)$('#'+x[0]).value=a0[x[0]]})}
-$('#gA').addEventListener('input',()=>{
+{const a0=ld(AK,{});[...A,...GB].forEach(x=>{if(a0[x[0]]!=null)$('#'+x[0]).value=a0[x[0]]})}
+const onAct=e=>{
  if(pvId){const r=recs.find(x=>x.id===pvId);if(r)preview(r)}
- $('#aSt').textContent=st(AK,act())?'Disimpan dalam peranti ini.':'Gagal menyimpan.';
-});
+ $(e.currentTarget.id==='gB'?'#bSt':'#aSt').textContent=st(AK,act())?'Disimpan dalam peranti ini.':'Gagal menyimpan.';
+};
+$('#gA').addEventListener('input',onAct);$('#gB').addEventListener('input',onAct);
 $('#gLock').hidden=true;$('#gMain').hidden=false;
 $('#lMsg').textContent='';
 renderList();
