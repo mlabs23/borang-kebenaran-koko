@@ -390,11 +390,11 @@ table.t td.l{width:150px}table.t td.v{font-weight:bold;color:#0a237a;text-transf
 .sec{font-weight:bold;font-size:15px;margin:14px 0 2px}
 table.h{width:100%;border-collapse:collapse;margin-top:4px}table.h td{border:1px solid #000;padding:4px 5px;font-size:12px}
 table.h td.x{width:30px;text-align:center;font-weight:bold;color:#0a237a;white-space:nowrap}
-.box{font-weight:bold;color:#0a237a}.det{border-bottom:1px solid #000;min-height:22px;color:#0a237a;font-weight:bold;padding:2px 4px;text-transform:uppercase;text-decoration:underline;text-underline-offset:2px}
+.box{font-weight:bold;color:#0a237a}.det{border-bottom:1px solid #000;min-height:22px;color:#0a237a;font-weight:bold;padding:2px 4px;text-transform:uppercase}
 .sig2{display:flex;justify-content:space-between;gap:30px;margin-top:22px;font-size:14px}.sig2>div{width:48%}`;
 
 function pages(r,a){
- const f=(v,c='')=>`<span class="f ${c}">${esc(v)?`<u>${esc(v)}</u>`:'&nbsp;'}</span>`;
+ const f=(v,c='')=>`<span class="f ${c}">${esc(v)||'&nbsp;'}</span>`;
  const U=x=>esc(x)?`<span class="u">${esc(x)}</span>`:'';
  const tk=v=>v==='Ya'?'/':v==='Tidak'?'X':'&nbsp;';
  const crest=`<img class="crest" src="${CREST}" alt="">`;
