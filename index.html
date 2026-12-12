@@ -386,7 +386,7 @@ const PCSS=`.pg{width:816px;min-height:1056px;padding:62px 78px 50px;font:14px/1
 p{margin:14px 0;text-align:justify}
 .sig{display:flex;justify-content:space-between;gap:30px;margin-top:30px}.sig>div:first-child{width:300px}.ln{border-bottom:1px solid #000;height:22px;margin-bottom:4px}
 table.t{width:100%;border-collapse:collapse;margin-top:14px}table.t td{border:1px solid #000;padding:5px 6px;font-size:12px;vertical-align:top;height:28px}
-table.t td.l{width:150px}table.t td.v{font-weight:bold;color:#0a237a;text-transform:uppercase;text-decoration:underline;text-underline-offset:2px}.u{font-weight:bold;text-decoration:underline;text-underline-offset:2px;text-transform:uppercase;color:#0a237a}.sk{font-weight:bold;text-decoration:underline;text-underline-offset:2px}
+table.t td.l{width:150px}table.t td.v{font-weight:bold;color:#0a237a;text-transform:uppercase;text-decoration:underline;text-underline-offset:2px}.u{font-weight:bold;text-decoration:underline;text-underline-offset:2px;text-transform:uppercase;color:#0a237a}.ub{font-weight:bold;text-transform:uppercase;color:#0a237a}.sk{font-weight:bold;text-decoration:underline;text-underline-offset:2px}
 .sec{font-weight:bold;font-size:15px;margin:14px 0 2px}
 table.h{width:100%;border-collapse:collapse;margin-top:4px}table.h td{border:1px solid #000;padding:4px 5px;font-size:12px}
 table.h td.x{width:30px;text-align:center;font-weight:bold;color:#0a237a;white-space:nowrap}
@@ -396,6 +396,7 @@ table.h td.x{width:30px;text-align:center;font-weight:bold;color:#0a237a;white-s
 function pages(r,a){
  const f=(v,c='')=>`<span class="f ${c}">${esc(v)||'&nbsp;'}</span>`;
  const U=x=>esc(x)?`<span class="u">${esc(x)}</span>`:'';
+ const Bd=x=>esc(x)?`<span class="ub">${esc(x)}</span>`:'';
  const tk=v=>v==='Ya'?'/':v==='Tidak'?'X':'&nbsp;';
  const crest=`<img class="crest" src="${CREST}" alt="">`;
  const B=`<div class="pg"><div class="lamp">Lampiran B</div>${crest}
@@ -410,7 +411,7 @@ function pages(r,a){
 <div class="row"><t>Nombor telefon saya untuk dihubungi ialah (HP):</t>${f(r.p_hp,'g')}<t>(R):</t>${f(r.p_r,'g')}</div>
 <div class="row"><t>(P):</t>${f(r.p_p,'w2')}</div>
 <p>Sekian, terima kasih.</p><p style="margin-top:26px">Yang benar,</p>
-<div class="sig"><div><div class="ln"></div>(Nama: ${U(r.p_nama)})<br>(No. KP: ${U(r.p_kp)})</div><div>Tarikh : <span class="f w2" style="display:inline-block">&nbsp;</span></div></div>
+<div class="sig"><div><div class="ln"></div>(Nama: ${Bd(r.p_nama)})<br>(No. KP: ${Bd(r.p_kp)})</div><div>Tarikh : <span class="f w2" style="display:inline-block">&nbsp;</span></div></div>
 <p style="margin-top:22px">Pengesahan Pengetua/Guru Besar</p>
 <div class="sig" style="margin-top:14px"><div><div class="ln"></div>(Nama: ${U(a.g_nama)})<br>No. KP: ${U(a.g_kp)}<br>Cop Jawatan:</div><div>Tarikh : <span class="f w2" style="display:inline-block">&nbsp;</span><br><br><br>Cop Sekolah :</div></div>
 <p class="i" style="margin-top:28px">(Satu (1) salinan dihantar kepada penganjur)</p></div>`;
