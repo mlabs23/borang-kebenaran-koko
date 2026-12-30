@@ -163,6 +163,9 @@ table.l input[type=checkbox]{width:22px;height:22px;min-height:0}
 .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
 .big{font-size:40px;font-weight:800;line-height:1;color:var(--pri)}
 .hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.pil{display:inline-flex;align-items:center;gap:10px;font-weight:600;min-height:44px;cursor:pointer}.pil input{width:22px;height:22px;min-height:0;flex:none}
+.save{border-top:1.5px solid var(--line);margin-top:18px;padding-top:16px}.save .bar{margin-top:0}
+#akO{background:var(--soft);border-radius:14px;padding:16px;margin-top:16px}#akO h3{font-size:18px;font-weight:800;margin-bottom:4px}#akO ol{margin:12px 0;padding-inline-start:1.8em;display:grid;gap:6px}
 #pv{display:block;background:#8a93ad;border-radius:12px;padding:12px;overflow:hidden}
 </style>
 <section id="vG" hidden>
@@ -208,6 +211,24 @@ table.l input[type=checkbox]{width:22px;height:22px;min-height:0}
    </div>
    <p class="note" id="empty">Belum ada borang. Masukkan PIN dan tekan Muat senarai.</p>
    <p class="note" id="lMsg" role="status"></p>
+   <div class="save" id="saX" hidden>
+    <div class="bar"><button class="btn p" id="saB" type="button" disabled>Simpan aktiviti</button><label class="pil"><input type="checkbox" id="saD"><span>Simpan juga PDF ke Google Drive</span></label></div>
+    <p class="note" id="saM" role="status" style="margin:10px 0 0">Menyimpan butiran aktiviti dan salinan maklumat murid yang dipilih untuk rujukan akan datang.</p>
+   </div>
+  </div>
+
+  <div class="card" id="akC" hidden>
+   <h2>Aktiviti tersimpan</h2>
+   <p>Buka dan cetak semula borang aktiviti lalu dari mana-mana komputer. Maklumat kekal seperti pada hari ia disimpan.</p>
+   <div class="scroll">
+    <table class="l stack">
+     <thead><tr><th>Aktiviti</th><th>Tarikh</th><th>Murid</th><th>Disimpan</th><th>Google Drive</th><th></th></tr></thead>
+     <tbody id="akR"></tbody>
+    </table>
+   </div>
+   <p class="note" id="akE">Belum ada aktiviti disimpan.</p>
+   <p class="note" id="akM" role="status"></p>
+   <div id="akO" hidden></div>
   </div>
 
   <div class="card" id="pvC" hidden>
@@ -322,7 +343,7 @@ const act=()=>Object.fromEntries([...A,...GB].map(f=>[f[0],$('#'+f[0]).value.tri
 const AK='skksab-guru-aktiviti',TK='skksab-guru',PK='skksab-guru-pin';
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')??d}catch(e){return d}};
 const st=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
-let recs=[],dl=true;
+let recs=[],dl=true,akBusy=false;
 const sel=new Set();
 
 function route(){
@@ -348,6 +369,7 @@ function syncBtns(){
  const n=sel.size;
  $('#dlB').textContent=n?`Cetak Lampiran B + D (${n} murid)`:'Pilih murid untuk cetak borang';
  $('#dlB').disabled=!n||!dl;$('#csvB').disabled=!recs.length||!dl;
+ $('#saB').textContent=n?`Simpan aktiviti (${n} murid)`:'Pilih murid untuk simpan aktiviti';$('#saB').disabled=!n||akBusy;
  $('#all').checked=recs.length>0&&n===recs.length;
 }
 $('#all').addEventListener('change',e=>{sel.clear();if(e.target.checked)recs.forEach(r=>sel.add(r.id));renderList()});
@@ -369,7 +391,7 @@ async function load(){
  $('#loadB').disabled=true;$('#impM').textContent='Memuatkan…';
  try{const j=await call({action:'list',pin:pin()});
   recs=(j.records||[]).map(r=>({...clean(r),id:String(r.id),ts:+r.ts||0})).filter(r=>r.m_nama).sort((a,b)=>b.ts-a.ts);
-  st(PK,pin());renderList();$('#impM').textContent=`Dikemas kini ${new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}.`;$('#loadB').textContent='Muat semula'}
+  st(PK,pin());renderList();$('#impM').textContent=`Dikemas kini ${new Date().toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'})}.`;$('#loadB').textContent='Muat semula';akLoad()}
  catch(e){$('#impM').textContent=e.message==='PIN salah'?'PIN salah.':'Gagal memuatkan senarai. Cuba lagi.'}
  $('#loadB').disabled=false;
 }
@@ -446,9 +468,9 @@ const pvHost=$('#pv');const sr=pvHost.attachShadow({mode:'open'});
 const fit=()=>{pvHost.style.setProperty('--z',Math.min(1,(pvHost.clientWidth-24)/816).toFixed(3))};
 const pvRO=new ResizeObserver(fit);pvRO.observe(pvHost);
 let pvId=null;
-function preview(r){
- pvId=r.id;$('#pvC').hidden=false;$('#pvN').textContent=`${r.m_nama} · Lampiran B dan D`;
- sr.innerHTML=`<style>${PCSS}.pg{zoom:var(--z,.5);margin:0 auto 12px;box-shadow:0 2px 8px #0004}</style>${pages(r,act())}`;
+function preview(r,a){
+ pvId=a?null:r.id;$('#pvC').hidden=false;$('#pvN').textContent=`${r.m_nama} · Lampiran B dan D`;
+ sr.innerHTML=`<style>${PCSS}.pg{zoom:var(--z,.5);margin:0 auto 12px;box-shadow:0 2px 8px #0004}</style>${pages(r,a||act())}`;
  fit();$('#pvC').scrollIntoView({block:'start'});
 }
 $('#pvX').addEventListener('click',()=>{$('#pvC').hidden=true;pvId=null});
@@ -459,12 +481,13 @@ const pst=document.createElement('style');pst.textContent=`#printArea{display:no
 const pa=document.createElement('div');pa.id='printArea';document.body.appendChild(pa);
 const save=(name,data,type)=>{const u=URL.createObjectURL(new Blob([data],{type}));const l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
 $('#dlB').textContent='Cetak Lampiran B + D';
-$('#dlB').addEventListener('click',()=>{
- const list=recs.filter(r=>sel.has(r.id));if(!list.length)return;
- pa.innerHTML=list.map(r=>pages(r,act())).join('');
- $('#lMsg').textContent='Dalam tetingkap cetak: pilih kertas Letter, margin Tiada. Pilih "Simpan sebagai PDF" untuk fail PDF.';
+const cetak=(list,a,m)=>{
+ if(!list.length)return;
+ pa.innerHTML=list.map(r=>pages(r,a)).join('');
+ m.textContent='Dalam tetingkap cetak: pilih kertas Letter, margin Tiada. Pilih "Simpan sebagai PDF" untuk fail PDF.';
  setTimeout(()=>print(),60);
-});
+};
+$('#dlB').addEventListener('click',()=>cetak(recs.filter(r=>sel.has(r.id)),act(),$('#lMsg')));
 $('#csvB').addEventListener('click',()=>{
  const cols=[...F1,...F2].map(f=>[f[0],f[1]]).concat([['tetanus','Imunisasi tetanus'],['tt_tarikh','Tarikh tetanus'],...Q.map(q=>[q[0],q[1]]),['butiran','Butiran kesihatan']]);
  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
@@ -476,6 +499,123 @@ const onAct=e=>{
  $(e.currentTarget.id==='gB'?'#bSt':'#aSt').textContent=st(AK,act())?'Disimpan dalam peranti ini.':'Gagal menyimpan.';
 };
 $('#gA').addEventListener('input',onAct);$('#gB').addEventListener('input',onAct);
+
+/* ---------- Aktiviti tersimpan ---------- */
+let akts=[],akOpen=null;
+const akMurid=async id=>{const j=await call({action:'akt-buka',pin:pin(),id});return (j.murid||[]).map(r=>({...clean(r),bil:+r.bil})).filter(r=>r.m_nama)};
+const tarikh=a=>[...new Set([dmy(a.a_mula),dmy(a.a_akhir)].filter(Boolean))].join(' – ');
+async function akLoad(){
+ try{const j=await call({action:'akt-senarai',pin:pin()});
+  akts=(j.aktiviti||[]).sort((a,b)=>b.ts-a.ts);$('#saX').hidden=$('#akC').hidden=false;akRender()}
+ catch(e){/* skrip lama belum menyokong simpanan aktiviti: bahagian ini kekal tersembunyi */
+  if(e.message!=='Tindakan tidak sah'&&!$('#akC').hidden)$('#akM').textContent='Gagal memuatkan aktiviti tersimpan. Cuba lagi.'}
+}
+function akRender(){
+ $('#akE').hidden=akts.length>0;
+ const dis=akBusy?'disabled':'';
+ $('#akR').innerHTML=akts.map(a=>{
+  const link=/^[\w-]+$/.test(a.folder)?`<a href="https://drive.google.com/drive/folders/${a.folder}" target="_blank" rel="noopener">Buka folder</a>`:'';
+  return `<tr data-id="${esc(a.id)}"><td><button type="button" class="nm" data-k="buka">${esc(a.a_nama)}</button>${a.a_tempat?`<div class="note">${esc(a.a_tempat)}</div>`:''}</td><td>${esc(tarikh(a))||'Tiada tarikh'}</td><td>${a.n}</td><td>${esc(when(a.ts))}</td><td>${a.pdf?`${a.pdf} daripada ${a.n} PDF. ${link}`:'Belum disimpan'}</td><td><div class="acts"><button type="button" class="btn del" data-k="cetak" ${dis}>Cetak</button><button type="button" class="btn del" data-k="drive" ${dis}>${a.pdf>=a.n?'Kemas kini PDF':'Simpan ke Drive'}</button><button type="button" class="btn del" data-k="padam" ${dis}>Padam</button></div></td></tr>`}).join('');
+ if(akOpen&&!akts.some(a=>a.id===akOpen.a.id)){akOpen=null;$('#akO').hidden=true}
+ syncBtns();
+}
+const kunci=on=>{akBusy=on;akRender()};
+addEventListener('beforeunload',e=>{if(akBusy)e.preventDefault()});
+
+$('#akR').addEventListener('click',async e=>{
+ const b=e.target.closest('[data-k]');if(!b||akBusy)return;
+ const a=akts.find(x=>x.id===b.closest('tr').dataset.id);if(!a)return;const M=$('#akM');
+ if(b.dataset.k==='padam'&&!b.dataset.c){b.dataset.c='1';b.textContent='Pasti padam?';M.textContent=a.pdf?'Aktiviti dibuang daripada senarai ini sahaja. PDF dalam Google Drive tidak dipadam.':'';setTimeout(()=>{if(b.isConnected){delete b.dataset.c;b.textContent='Padam'}},3500);return}
+ kunci(true);
+ try{
+  if(b.dataset.k==='padam'){await call({action:'akt-padam',pin:pin(),id:a.id});akts=akts.filter(x=>x!==a);M.textContent=`Aktiviti ${a.a_nama} dipadam.${a.pdf?' PDF dalam Google Drive masih ada.':''}`}
+  else{M.textContent='Memuatkan…';const list=await akMurid(a.id);M.textContent='';
+   if(b.dataset.k==='buka')akShow(a,list);
+   if(b.dataset.k==='cetak')cetak(list,a,M);
+   if(b.dataset.k==='drive')await keDrive(a,list,M)}
+ }catch(err){M.textContent='Gagal: '+err.message}
+ kunci(false);
+});
+
+function akShow(a,list){
+ akOpen={a,list};
+ $('#akO').innerHTML=`<h3>${esc(a.a_nama)}</h3><div class="note">${[a.a_tempat,a.a_peringkat,tarikh(a),a.a_ppd&&'PPD '+a.a_ppd].filter(Boolean).map(esc).join(' · ')}</div><ol>${list.map((r,i)=>`<li><button type="button" class="nm" data-i="${i}">${esc(r.m_nama)}</button></li>`).join('')}</ol><div class="acts"><button type="button" class="btn p" data-k="guna">Guna semula butiran aktiviti</button><button type="button" class="btn" data-k="tutup">Tutup</button></div>`;
+ $('#akO').hidden=false;$('#akO').scrollIntoView({block:'nearest'});
+}
+$('#akO').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||!akOpen)return;
+ if(b.dataset.i)preview(akOpen.list[b.dataset.i],akOpen.a);
+ if(b.dataset.k==='tutup'){akOpen=null;$('#akO').hidden=true}
+ if(b.dataset.k==='guna'){A.forEach(x=>$('#'+x[0]).value=akOpen.a[x[0]]||'');st(AK,act());$('#aSt').textContent='Butiran diisi daripada aktiviti tersimpan.';$('#gA').closest('.card').scrollIntoView({block:'start'})}
+});
+
+$('#saB').addEventListener('click',async()=>{
+ const M=$('#saM'),b=$('#saB'),a=act(),list=recs.filter(r=>sel.has(r.id));
+ if(akBusy||!list.length)return;
+ if(!a.a_nama){M.textContent='Isi nama aktiviti dahulu.';$('#a_nama').focus();return}
+ const kembar=akts.some(x=>norm(x.a_nama)===norm(a.a_nama)&&x.a_mula===a.a_mula);
+ if(kembar&&!b.dataset.c){b.dataset.c='1';b.textContent='Simpan sekali lagi?';M.textContent='Aktiviti dengan nama dan tarikh ini sudah disimpan. Tekan sekali lagi untuk menyimpan salinan baharu.';setTimeout(()=>{delete b.dataset.c;syncBtns()},6000);return}
+ delete b.dataset.c;akBusy=true;akRender();M.textContent='Menyimpan…';
+ let saved=false;
+ try{
+  const j=await call({action:'akt-simpan',pin:pin(),a,murid:list.map(({id,ts,...r})=>r)});saved=true;
+  M.textContent=`Aktiviti ${a.a_nama} disimpan dengan ${list.length} murid.`;
+  await akLoad();
+  if($('#saD').checked){const x=akts.find(y=>y.id===j.id);if(!x)throw new Error('senarai tidak dapat dimuatkan');await keDrive(x,await akMurid(x.id),M)}
+ }catch(e){M.textContent=(saved?'Aktiviti disimpan, tetapi PDF belum lengkap dalam Drive: ':'Gagal menyimpan: ')+e.message}
+ kunci(false);
+});
+
+async function keDrive(a,list,M){
+ let n=0;
+ for(const r of list){
+  M.textContent=`Menyimpan PDF ke Google Drive: ${n+1} daripada ${list.length}. Jangan tutup halaman ini.`;
+  const j=await call({action:'akt-pdf',pin:pin(),id:a.id,bil:r.bil,pdf:await kePdf(r,a)});
+  a.folder=j.folder;a.pdf=Math.max(a.pdf,++n);
+ }
+ M.textContent=`${n} PDF aktiviti ${a.a_nama} disimpan ke Google Drive.`;
+}
+
+/* PDF dibuat dalam pelayar daripada halaman cetak yang sama, tanpa pustaka atau pelayan luar */
+async function kePdf(r,a){
+ const css=`*{min-width:0}${PCSS}.pg{margin:0}`,S=2.5;
+ const host=document.createElement('div');host.style.cssText='position:fixed;inset-inline-start:-9999px;top:0;width:816px';
+ document.body.appendChild(host);const root=host.attachShadow({mode:'open'});root.innerHTML=`<style>${css}</style>${pages(r,a)}`;
+ const pgs=[];
+ try{
+  await Promise.all([...root.querySelectorAll('img')].map(i=>i.decode()));
+  for(const pg of root.querySelectorAll('.pg')){
+   const h=Math.ceil(pg.getBoundingClientRect().height);
+   const box=document.createElement('div');const s=document.createElement('style');s.textContent=css;box.append(s,pg.cloneNode(true));
+   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${816*S}" height="${h*S}" viewBox="0 0 816 ${h}"><foreignObject width="816" height="${h}">${new XMLSerializer().serializeToString(box)}</foreignObject></svg>`;
+   const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await im.decode();
+   const c=document.createElement('canvas');c.width=816*S;c.height=Math.round(h*S);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+   const jpg=await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('PDF tidak dapat dibuat')),'image/jpeg',.88));
+   pgs.push({w:c.width,h:c.height,d:new Uint8Array(await jpg.arrayBuffer())});
+  }
+ }finally{host.remove()}
+ const u=pdfFail(pgs);
+ return await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result.split(',')[1]);f.onerror=()=>no(new Error('PDF tidak dapat dibuat'));f.readAsDataURL(u)});
+}
+function pdfFail(pgs){ // PDF ringkas: satu gambar JPEG bagi setiap muka surat Letter (612 x 792 pt)
+ const T=new TextEncoder(),out=[],pos=[];let len=0;
+ const put=x=>{const b=typeof x==='string'?T.encode(x):x;out.push(b);len+=b.length};
+ const obj=(n,...x)=>{pos[n]=len;put(n+' 0 obj\n');x.forEach(put);put('\nendobj\n')};
+ put('%PDF-1.4\n');
+ obj(1,'<</Type/Catalog/Pages 2 0 R>>');
+ obj(2,`<</Type/Pages/Count ${pgs.length}/Kids[${pgs.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`);
+ pgs.forEach((p,i)=>{
+  const n=3+i*3,k=Math.min(612/p.w,792/p.h),w=(p.w*k).toFixed(2),h=(p.h*k).toFixed(2);
+  const c=`q ${w} 0 0 ${h} ${((612-w)/2).toFixed(2)} ${(792-h).toFixed(2)} cm /I Do Q`;
+  obj(n,`<</Type/Page/Parent 2 0 R/MediaBox[0 0 612 792]/Resources<</XObject<</I ${n+2} 0 R>>>>/Contents ${n+1} 0 R>>`);
+  obj(n+1,`<</Length ${c.length}>>stream\n${c}\nendstream`);
+  obj(n+2,`<</Type/XObject/Subtype/Image/Width ${p.w}/Height ${p.h}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${p.d.length}>>stream\n`,p.d,'\nendstream');
+ });
+ const x=len,N=3+pgs.length*3;
+ put(`xref\n0 ${N}\n0000000000 65535 f \n${pos.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')}trailer\n<</Size ${N}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`);
+ return new Blob(out,{type:'application/pdf'});
+}
+
 $('#gLock').hidden=true;$('#gMain').hidden=false;
 $('#lMsg').textContent='';
 renderList();

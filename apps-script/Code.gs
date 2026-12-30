@@ -4,7 +4,7 @@
  * Tukar PIN di bawah, kemudian Deploy > New deployment > Web app
  * (Execute as: Me, Who has access: Anyone).
  */
-const PIN = 'TUKAR-PIN-INI';
+const PIN = 'TUKAR-PIN-DI-SINI';
 const SHEET = 'Borang';
 
 const KEYS = ['p_nama','p_kp','p_hp','p_r','p_p','m_nama','m_kelas','m_kp','m_jantina','m_ket','m_agama','m_ins',
@@ -64,6 +64,7 @@ function doPost(e) {
       return out_({ ok: true, updated: idx >= 0 });
     }
 
+    if (PIN === 'TUKAR-PIN-' + 'DI-SINI') return out_({ ok: false, error: 'PIN belum ditetapkan' });
     if (String(b.pin || '') !== PIN) return out_({ ok: false, error: 'PIN salah' });
 
     if (b.action === 'list') {
@@ -82,7 +83,7 @@ function doPost(e) {
       return out_({ ok: false, error: 'Tidak dijumpai' });
     }
 
-    return out_({ ok: false, error: 'Tindakan tidak sah' });
+    return aktiviti_(b, lock); // dalam fail Aktiviti.gs
   } catch (err) {
     return out_({ ok: false, error: String(err) });
   } finally {
